@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f4f5f8" />
+<title>Sudoku</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ===================== TELA: MENU PRINCIPAL ===================== -->
+<section id="screen-menu" class="screen active">
+  <div class="menu-content">
+    <h1 class="app-title">Sudoku</h1>
+    <p class="app-subtitle">Treine sua mente, um número de cada vez.</p>
+
+    <div class="menu-buttons">
+      <button class="btn btn-primary" id="btn-normal-mode">
+        <span class="btn-icon">🧩</span>
+        <span class="btn-text">
+          <span class="btn-title">Modo Normal</span>
+          <span class="btn-desc">Jogue sozinho, no seu ritmo</span>
+        </span>
+      </button>
+
+      <button class="btn btn-secondary" id="btn-friend-mode">
+        <span class="btn-icon">🤝</span>
+        <span class="btn-text">
+          <span class="btn-title">Jogar contra um amigo</span>
+          <span class="btn-desc">2 jogadores, mesmo dispositivo</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="menu-records" id="menu-records"></div>
+  </div>
+</section>
+
+<!-- ===================== TELA: SELEÇÃO DE DIFICULDADE ===================== -->
+<section id="screen-difficulty" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" id="btn-back-from-difficulty" aria-label="Voltar">←</button>
+    <h2 class="topbar-title">Escolha a dificuldade</h2>
+    <span class="topbar-spacer"></span>
+  </div>
+
+  <div class="difficulty-content">
+    <div class="difficulty-list">
+      <button class="difficulty-btn" data-difficulty="facil">
+        <span class="difficulty-name">Fácil</span>
+        <span class="difficulty-dots"><i></i><i></i><i></i><i></i></span>
+        <span class="difficulty-best" data-best="facil"></span>
+      </button>
+      <button class="difficulty-btn" data-difficulty="medio">
+        <span class="difficulty-name">Médio</span>
+        <span class="difficulty-dots"><i class="on"></i><i></i><i></i><i></i></span>
+        <span class="difficulty-best" data-best="medio"></span>
+      </button>
+      <button class="difficulty-btn" data-difficulty="dificil">
+        <span class="difficulty-name">Difícil</span>
+        <span class="difficulty-dots"><i class="on"></i><i class="on"></i><i></i><i></i></span>
+        <span class="difficulty-best" data-best="dificil"></span>
+      </button>
+      <button class="difficulty-btn" data-difficulty="especialista">
+        <span class="difficulty-name">Especialista</span>
+        <span class="difficulty-dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+        <span class="difficulty-best" data-best="especialista"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TELA: JOGO ===================== -->
+<section id="screen-game" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" id="btn-back-from-game" aria-label="Voltar ao menu">←</button>
+    <h2 class="topbar-title" id="game-title">Sudoku</h2>
+    <span class="topbar-spacer"></span>
+  </div>
+
+  <!-- Indicador de turno (somente modo 2 jogadores) -->
+  <div class="turn-banner" id="turn-banner">
+    <div class="turn-pill player1" id="turn-pill-1">
+      <span class="turn-label">Vez do</span>
+      <span class="turn-name">Jogador 1</span>
+      <span class="turn-score" id="score-1">0 pts</span>
+    </div>
+    <div class="turn-pill player2" id="turn-pill-2">
+      <span class="turn-label">Vez do</span>
+      <span class="turn-name">Jogador 2</span>
+      <span class="turn-score" id="score-2">0 pts</span>
+    </div>
+  </div>
+
+  <div class="game-stats">
+    <div class="stat">
+      <span class="stat-label">Tempo</span>
+      <span class="stat-value" id="stat-timer">00:00</span>
+    </div>
+    <div class="stat" id="stat-mistakes-wrap">
+      <span class="stat-label">Erros</span>
+      <span class="stat-value" id="stat-mistakes">0/3</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Dificuldade</span>
+      <span class="stat-value" id="stat-difficulty">—</span>
+    </div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board" role="grid" aria-label="Tabuleiro de Sudoku"></div>
+  </div>
+
+  <div class="game-toolbar">
+    <button class="tool-btn" id="btn-undo">
+      <span class="tool-icon">↩︎</span>
+      <span class="tool-text">Desfazer</span>
+    </button>
+    <button class="tool-btn" id="btn-erase">
+      <span class="tool-icon">⌫</span>
+      <span class="tool-text">Apagar</span>
+    </button>
+    <button class="tool-btn" id="btn-hint">
+      <span class="tool-icon">💡</span>
+      <span class="tool-text">Dica <span id="hint-count">(3)</span></span>
+    </button>
+  </div>
+
+  <div class="number-pad" id="number-pad">
+    <button class="num-btn" data-num="1">1</button>
+    <button class="num-btn" data-num="2">2</button>
+    <button class="num-btn" data-num="3">3</button>
+    <button class="num-btn" data-num="4">4</button>
+    <button class="num-btn" data-num="5">5</button>
+    <button class="num-btn" data-num="6">6</button>
+    <button class="num-btn" data-num="7">7</button>
+    <button class="num-btn" data-num="8">8</button>
+    <button class="num-btn" data-num="9">9</button>
+  </div>
+</section>
+
+<!-- ===================== TELA: VITÓRIA (1 jogador) ===================== -->
+<section id="screen-win" class="screen">
+  <div class="result-content">
+    <div class="result-emoji">🎉</div>
+    <h2 class="result-title">Muito bem!</h2>
+    <p class="result-subtitle">Você completou o Sudoku</p>
+
+    <div class="result-stats">
+      <div class="result-stat">
+        <span class="result-stat-label">Tempo</span>
+        <span class="result-stat-value" id="win-time">00:00</span>
+      </div>
+      <div class="result-stat">
+        <span class="result-stat-label">Erros</span>
+        <span class="result-stat-value" id="win-mistakes">0</span>
+      </div>
+      <div class="result-stat">
+        <span class="result-stat-label">Dificuldade</span>
+        <span class="result-stat-value" id="win-difficulty">—</span>
+      </div>
+    </div>
+
+    <p class="result-record" id="win-record"></p>
+
+    <div class="result-buttons">
+      <button class="btn btn-primary" id="btn-win-play-again">Jogar novamente</button>
+      <button class="btn btn-ghost" id="btn-win-menu">Voltar ao menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TELA: GAME OVER (limite de erros) ===================== -->
+<section id="screen-gameover" class="screen">
+  <div class="result-content">
+    <div class="result-emoji">😔</div>
+    <h2 class="result-title">Fim de jogo</h2>
+    <p class="result-subtitle">Você atingiu o limite de erros</p>
+
+    <div class="result-buttons">
+      <button class="btn btn-primary" id="btn-gameover-retry">Tentar novamente</button>
+      <button class="btn btn-ghost" id="btn-gameover-menu">Voltar ao menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TELA: RESULTADO (2 jogadores) ===================== -->
+<section id="screen-2p-result" class="screen">
+  <div class="result-content">
+    <div class="result-emoji" id="result-2p-emoji">🏆</div>
+    <h2 class="result-title" id="result-2p-title">Fim de jogo!</h2>
+
+    <div class="score-board">
+      <div class="score-card player1" id="score-card-1">
+        <span class="score-card-name">Jogador 1</span>
+        <span class="score-card-value" id="final-score-1">0</span>
+        <span class="score-card-crown" id="crown-1">👑</span>
+      </div>
+      <div class="score-card player2" id="score-card-2">
+        <span class="score-card-name">Jogador 2</span>
+        <span class="score-card-value" id="final-score-2">0</span>
+        <span class="score-card-crown" id="crown-2">👑</span>
+      </div>
+    </div>
+
+    <div class="result-buttons">
+      <button class="btn btn-primary" id="btn-2p-play-again">Jogar novamente</button>
+      <button class="btn btn-ghost" id="btn-2p-menu">Voltar ao menu</button>
+    </div>
+  </div>
+</section>
+
+<script src="js/sudoku.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
