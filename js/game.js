@@ -42,6 +42,8 @@
     notes: null, // 9x9 de arrays booleanos [idx 0..8] = dígitos 1..9
     selected: null,
     pencilMode: false,
+    quickFillMode: false, // toggle "Número Fixo"
+    quickFillNumber: null, // número travado no painel enquanto o modo está ligado
     mistakes: 0,
     hintsLeft: HINT_LIMIT,
     scoreCorrect: 0,
@@ -363,6 +365,8 @@
       state.notes = saved.notes;
       state.selected = null;
       state.pencilMode = false;
+      state.quickFillMode = false;
+      state.quickFillNumber = null;
       state.mistakes = saved.mistakes;
       state.hintsLeft = saved.hintsLeft;
       state.scoreCorrect = saved.scoreCorrect;
@@ -546,6 +550,8 @@
     );
     state.selected = null;
     state.pencilMode = false;
+    state.quickFillMode = false;
+    state.quickFillNumber = null;
     state.mistakes = 0;
     state.hintsLeft = HINT_LIMIT;
     state.scoreCorrect = 0;
@@ -568,6 +574,8 @@
     $("#btn-hint").disabled = state.hintsLeft <= 0;
     $("#btn-undo").disabled = true;
     $("#btn-pencil").classList.remove("active");
+    $("#btn-quick-fill").classList.remove("active");
+    $("#btn-quick-fill").setAttribute("aria-pressed", "false");
     $("#pause-overlay").classList.remove("visible");
     $("#score-breakdown").classList.remove("open");
     $("#score-row").classList.remove("open");
@@ -649,7 +657,18 @@
   function onBoardClick(e) {
     const cell = e.target.closest(".cell");
     if (!cell || state.gameOver || state.paused) return;
-    selectCell(Number(cell.dataset.row), Number(cell.dataset.col));
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    selectCell(row, col);
+
+    if (
+      state.quickFillMode &&
+      state.quickFillNumber &&
+      isCellEditable(row, col) &&
+      state.current[row][col] === 0
+    ) {
+      placeNumberNormal(row, col, state.quickFillNumber);
+    }
   }
 
   function selectCell(row, col) {
@@ -720,11 +739,16 @@
         if (v !== 0) counts[v]++;
       }
     }
+    if (state.quickFillNumber && counts[state.quickFillNumber] >= 9) {
+      state.quickFillNumber = null; // número esgotado: solta o trava automaticamente
+    }
+
     $all(".num-btn").forEach((btn) => {
       const num = Number(btn.dataset.num);
       const remaining = Math.max(0, 9 - counts[num]);
       btn.querySelector(".num-remaining").textContent = remaining;
       btn.classList.toggle("disabled", remaining === 0);
+      btn.classList.toggle("locked", state.quickFillMode && num === state.quickFillNumber);
     });
   }
 
@@ -875,6 +899,25 @@
   function togglePencilMode() {
     state.pencilMode = !state.pencilMode;
     $("#btn-pencil").classList.toggle("active", state.pencilMode);
+  }
+
+  function toggleQuickFillMode() {
+    state.quickFillMode = !state.quickFillMode;
+    if (!state.quickFillMode) state.quickFillNumber = null;
+    $("#btn-quick-fill").classList.toggle("active", state.quickFillMode);
+    $("#btn-quick-fill").setAttribute("aria-pressed", String(state.quickFillMode));
+    updateNumberPadCounts();
+  }
+
+  // Tratamento de um toque no painel de números: no modo "Número Fixo" só
+  // trava/destrava o número ativo; fora dele, preenche/anota normalmente.
+  function onNumberPadTap(num) {
+    if (state.quickFillMode) {
+      state.quickFillNumber = num;
+      updateNumberPadCounts();
+      return;
+    }
+    placeNumber(num);
   }
 
   function useHint() {
@@ -1249,12 +1292,13 @@
     $("#number-pad").addEventListener("click", (e) => {
       const btn = e.target.closest(".num-btn");
       if (!btn) return;
-      placeNumber(Number(btn.dataset.num));
+      onNumberPadTap(Number(btn.dataset.num));
     });
     $("#btn-undo").addEventListener("click", undo);
     $("#btn-erase").addEventListener("click", eraseCell);
     $("#btn-quick-notes").addEventListener("click", quickNotes);
     $("#btn-pencil").addEventListener("click", togglePencilMode);
+    $("#btn-quick-fill").addEventListener("click", toggleQuickFillMode);
     $("#btn-hint").addEventListener("click", useHint);
     $("#btn-pause").addEventListener("click", pauseGame);
     $("#btn-resume").addEventListener("click", resumeGame);
@@ -1323,7 +1367,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (!$("#screen-game").classList.contains("active")) return;
-      if (e.key >= "1" && e.key <= "9") placeNumber(Number(e.key));
+      if (e.key >= "1" && e.key <= "9") onNumberPadTap(Number(e.key));
       if (e.key === "Backspace" || e.key === "Delete") eraseCell();
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         moveSelection(e.key);

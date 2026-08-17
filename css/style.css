@@ -996,9 +996,9 @@ h1, h2, h3, p {
 .game-toolbar {
   display: flex;
   justify-content: center;
-  gap: 6px;
-  padding: 16px 12px 8px;
-  max-width: 520px;
+  gap: 4px;
+  padding: 16px 10px 8px;
+  max-width: 560px;
   margin: 0 auto;
   width: 100%;
 }
@@ -1009,13 +1009,13 @@ h1, h2, h3, p {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 8px 2px;
+  padding: 8px 1px;
   min-height: 56px;
   border-radius: var(--radius-md);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   font-weight: 600;
   text-align: center;
 }
@@ -1037,6 +1037,38 @@ h1, h2, h3, p {
 .tool-icon {
   font-size: 1.2rem;
   line-height: 1;
+}
+
+/* ---- Toggle "Número Fixo" ---- */
+
+.mini-switch {
+  width: 32px;
+  height: 19px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.mini-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.tool-btn.active .mini-switch {
+  background: var(--color-accent);
+}
+
+.tool-btn.active .mini-switch-knob {
+  transform: translateX(13px);
 }
 
 /* ---- Painel de números ---- */
@@ -1092,6 +1124,15 @@ h1, h2, h3, p {
 .num-btn.disabled {
   opacity: 0.3;
   pointer-events: none;
+}
+
+.num-btn.locked {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.num-btn.locked .num-digit {
+  color: var(--color-accent);
 }
 
 /* ==========================================================================

@@ -17,7 +17,7 @@ Um jogo de Sudoku completo, feito com HTML, CSS e JavaScript puro (sem framework
 - **Barra de status**: pontuação (com detalhamento expansível), contador de erros (0/3), dificuldade e cronômetro com botão de pausa
 - **Tabuleiro** 9x9 com quadrantes 3x3 destacados; números fixos em negrito, preenchidos pelo jogador em azul; destaque de linha/coluna/quadrante e de todas as células com o mesmo número da célula selecionada
 - **Detecção de erros**: números que conflitam com a regra do Sudoku (repetidos na linha/coluna/quadrante) aparecem em vermelho e contam no limite de erros
-- **Ferramentas**: Desfazer, Apagar, Lápis rápido (preenche automaticamente todas as anotações possíveis), Lápis (modo de anotação manual, liga/desliga) e Dica inteligente (revela uma célula, com usos limitados e escolhendo a célula com menos possibilidades quando nenhuma está selecionada)
+- **Ferramentas**: Desfazer, Apagar, Lápis rápido (preenche automaticamente todas as anotações possíveis), Lápis (modo de anotação manual, liga/desliga), Dica inteligente (revela uma célula, com usos limitados e escolhendo a célula com menos possibilidades quando nenhuma está selecionada) e Número Fixo (toggle: trava um número no painel e preenche automaticamente cada célula vazia tocada no tabuleiro com ele, sem precisar tocar no painel a cada célula)
 - **Painel de números** com a contagem de quantos ainda faltam de cada dígito no tabuleiro; números esgotados ficam desabilitados
 - **Modo Normal**: tela de vitória com tempo, pontuação e erros; recorde de melhor tempo por dificuldade salvo no `localStorage`
 - **Modo Desafio** (assíncrono, via link — veja detalhes abaixo)
