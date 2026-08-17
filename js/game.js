@@ -689,10 +689,15 @@
     updateAllCells();
   }
 
-  function buildNotesHTML(noteArr) {
+  function buildNotesHTML(noteArr, highlightValue) {
     let html = '<div class="cell-notes">';
     for (let n = 1; n <= 9; n++) {
-      html += `<span>${noteArr[n - 1] ? n : ""}</span>`;
+      if (!noteArr[n - 1]) {
+        html += "<span></span>";
+      } else {
+        const cls = n === highlightValue ? ' class="note-highlight"' : "";
+        html += `<span${cls}>${n}</span>`;
+      }
     }
     html += "</div>";
     return html;
@@ -723,7 +728,8 @@
           }
         } else {
           const noteArr = state.notes[r][c];
-          cell.innerHTML = noteArr.some(Boolean) ? buildNotesHTML(noteArr) : "";
+          const noteHighlight = settings.highlightSame ? highlightValue : 0;
+          cell.innerHTML = noteArr.some(Boolean) ? buildNotesHTML(noteArr, noteHighlight) : "";
         }
 
         if (selected) {
