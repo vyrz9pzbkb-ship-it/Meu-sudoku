@@ -776,11 +776,19 @@
         }
 
         if (settings.highlightSame && highlightValue !== 0) {
+          const boxHasNumber = !!(boxHasHighlight && boxHasHighlight[Math.floor(r / 3)][Math.floor(c / 3)]);
+
           if (value === highlightValue && !isSelectedCell) {
             // já contém o número em foco
             cell.classList.add("same-number");
-          } else if (value === 0 && SudokuEngine.hasConflict(state.current, r, c, highlightValue)) {
-            // célula vazia onde esse número não pode entrar (mesma linha/coluna/quadrante)
+          } else if (
+            value === 0 &&
+            boxHasNumber &&
+            SudokuEngine.hasConflict(state.current, r, c, highlightValue)
+          ) {
+            // célula vazia, dentro de um quadrante que já tem esse número,
+            // onde ele não pode entrar. Restrito ao quadrante em cinza —
+            // não espalha a sombra pra fora dele via linha/coluna.
             cell.classList.add("number-blocked");
           }
         }
