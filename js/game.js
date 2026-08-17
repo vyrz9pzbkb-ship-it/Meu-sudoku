@@ -966,6 +966,10 @@
   function togglePencilMode() {
     state.pencilMode = !state.pencilMode;
     $("#btn-pencil").classList.toggle("active", state.pencilMode);
+    // Sem isso o tabuleiro só é redesenhado na próxima jogada — até lá,
+    // qualquer destaque que dependa do estado atual (ex: nota vs valor
+    // definitivo) fica um passo atrasado em relação ao toggle.
+    updateAllCells();
   }
 
   function toggleQuickFillMode() {
