@@ -25,23 +25,27 @@
       </button>
 
       <button class="btn btn-secondary" id="btn-friend-mode">
-        <span class="btn-icon">🤝</span>
+        <span class="btn-icon">🔗</span>
         <span class="btn-text">
-          <span class="btn-title">Jogar contra um amigo</span>
-          <span class="btn-desc">2 jogadores, mesmo dispositivo</span>
+          <span class="btn-title">Desafiar um amigo</span>
+          <span class="btn-desc">Envie um link, cada um joga no seu tempo</span>
         </span>
       </button>
     </div>
 
+    <button class="link-btn" id="btn-open-favorites">⭐ Puzzles favoritos</button>
+
     <div class="menu-records" id="menu-records"></div>
   </div>
+
+  <button class="fab-settings" id="btn-open-settings" aria-label="Configurações">⚙️</button>
 </section>
 
 <!-- ===================== TELA: SELEÇÃO DE DIFICULDADE ===================== -->
 <section id="screen-difficulty" class="screen">
   <div class="topbar">
     <button class="icon-btn" id="btn-back-from-difficulty" aria-label="Voltar">←</button>
-    <h2 class="topbar-title">Escolha a dificuldade</h2>
+    <h2 class="topbar-title" id="difficulty-screen-title">Escolha a dificuldade</h2>
     <span class="topbar-spacer"></span>
   </div>
 
@@ -62,11 +66,63 @@
         <span class="difficulty-dots"><i class="on"></i><i class="on"></i><i></i><i></i></span>
         <span class="difficulty-best" data-best="dificil"></span>
       </button>
-      <button class="difficulty-btn" data-difficulty="especialista">
-        <span class="difficulty-name">Especialista</span>
+      <button class="difficulty-btn" data-difficulty="radical">
+        <span class="difficulty-name">Radical</span>
         <span class="difficulty-dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
-        <span class="difficulty-best" data-best="especialista"></span>
+        <span class="difficulty-best" data-best="radical"></span>
       </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TELA: DESAFIO CRIADO (compartilhar link) ===================== -->
+<section id="screen-challenge-created" class="screen">
+  <div class="result-content">
+    <div class="result-emoji">🔗</div>
+    <h2 class="result-title">Desafio criado!</h2>
+    <p class="result-subtitle">
+      Dificuldade: <strong id="challenge-created-difficulty">—</strong>
+    </p>
+    <p class="challenge-explain">
+      Envie o link para o seu amigo jogar o <strong>mesmo tabuleiro</strong>, no
+      próprio tempo dele. Depois, cada um pode comparar o resultado.
+    </p>
+
+    <div class="challenge-code" id="challenge-created-code">#000000</div>
+
+    <div class="result-buttons">
+      <button class="btn btn-primary" id="btn-share-challenge">
+        <span class="btn-icon">📤</span>
+        <span class="btn-text"><span class="btn-title">Compartilhar desafio</span></span>
+      </button>
+      <button class="btn btn-secondary" id="btn-play-challenge-now">
+        <span class="btn-icon">▶️</span>
+        <span class="btn-text"><span class="btn-title">Jogar agora</span></span>
+      </button>
+      <button class="btn btn-ghost" id="btn-challenge-created-menu">Voltar ao menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TELA: CONVITE DE DESAFIO (recebido por link) ===================== -->
+<section id="screen-challenge-invite" class="screen">
+  <div class="result-content">
+    <div class="result-emoji">🥊</div>
+    <h2 class="result-title">Você foi desafiado!</h2>
+    <p class="result-subtitle">
+      Dificuldade: <strong id="invite-difficulty">—</strong>
+    </p>
+    <p class="challenge-explain" id="invite-explain">
+      Resolva o mesmo tabuleiro do seu amigo e veja quem termina primeiro
+      (ou quem acerta mais números).
+    </p>
+
+    <div class="result-buttons">
+      <button class="btn btn-primary" id="btn-play-invite">
+        <span class="btn-icon">▶️</span>
+        <span class="btn-text"><span class="btn-title">Jogar desafio</span></span>
+      </button>
+      <button class="btn btn-ghost" id="btn-invite-menu">Voltar ao menu</button>
     </div>
   </div>
 </section>
@@ -76,40 +132,54 @@
   <div class="topbar">
     <button class="icon-btn" id="btn-back-from-game" aria-label="Voltar ao menu">←</button>
     <h2 class="topbar-title" id="game-title">Sudoku</h2>
-    <span class="topbar-spacer"></span>
-  </div>
-
-  <!-- Indicador de turno (somente modo 2 jogadores) -->
-  <div class="turn-banner" id="turn-banner">
-    <div class="turn-pill player1" id="turn-pill-1">
-      <span class="turn-label">Vez do</span>
-      <span class="turn-name">Jogador 1</span>
-      <span class="turn-score" id="score-1">0 pts</span>
-    </div>
-    <div class="turn-pill player2" id="turn-pill-2">
-      <span class="turn-label">Vez do</span>
-      <span class="turn-name">Jogador 2</span>
-      <span class="turn-score" id="score-2">0 pts</span>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-favorite" aria-label="Favoritar">☆</button>
+      <button class="icon-btn" id="btn-share-puzzle" aria-label="Compartilhar">📤</button>
+      <button class="icon-btn" id="btn-toggle-theme" aria-label="Tema">🌗</button>
+      <button class="icon-btn" id="btn-open-settings-game" aria-label="Configurações">⚙️</button>
     </div>
   </div>
 
-  <div class="game-stats">
-    <div class="stat">
-      <span class="stat-label">Tempo</span>
-      <span class="stat-value" id="stat-timer">00:00</span>
+  <div class="status-bar">
+    <button class="score-row" id="score-row">
+      <span class="score-label">Pontuação:</span>
+      <span class="score-value" id="stat-score">0</span>
+      <span class="score-chevron" id="score-chevron">⌄</span>
+    </button>
+
+    <div class="score-breakdown" id="score-breakdown">
+      <div class="score-line"><span>Acertos</span><span id="score-line-correct">+0</span></div>
+      <div class="score-line"><span>Erros</span><span id="score-line-errors">0</span></div>
+      <div class="score-line"><span>Dicas usadas</span><span id="score-line-hints">0</span></div>
+      <div class="score-line total"><span>Bônus de conclusão</span><span id="score-line-bonus">+0</span></div>
     </div>
-    <div class="stat" id="stat-mistakes-wrap">
-      <span class="stat-label">Erros</span>
-      <span class="stat-value" id="stat-mistakes">0/3</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Dificuldade</span>
-      <span class="stat-value" id="stat-difficulty">—</span>
+
+    <div class="status-row">
+      <div class="stat">
+        <span class="stat-label">Erros</span>
+        <span class="stat-value" id="stat-mistakes">0/3</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Dificuldade</span>
+        <span class="stat-value" id="stat-difficulty">—</span>
+      </div>
+      <div class="stat stat-timer">
+        <span class="stat-label">Tempo</span>
+        <span class="stat-value-row">
+          <span class="stat-value" id="stat-timer">00:00</span>
+          <button class="pause-btn" id="btn-pause" aria-label="Pausar">⏸</button>
+        </span>
+      </div>
     </div>
   </div>
 
   <div class="board-wrap">
     <div class="board" id="board" role="grid" aria-label="Tabuleiro de Sudoku"></div>
+    <div class="pause-overlay" id="pause-overlay">
+      <span class="pause-overlay-icon">⏸</span>
+      <span class="pause-overlay-text">Pausado</span>
+      <button class="btn btn-primary pause-resume-btn" id="btn-resume">Continuar</button>
+    </div>
   </div>
 
   <div class="game-toolbar">
@@ -121,6 +191,14 @@
       <span class="tool-icon">⌫</span>
       <span class="tool-text">Apagar</span>
     </button>
+    <button class="tool-btn" id="btn-quick-notes">
+      <span class="tool-icon">⚡</span>
+      <span class="tool-text">Lápis rápido</span>
+    </button>
+    <button class="tool-btn" id="btn-pencil">
+      <span class="tool-icon">✏️</span>
+      <span class="tool-text">Lápis</span>
+    </button>
     <button class="tool-btn" id="btn-hint">
       <span class="tool-icon">💡</span>
       <span class="tool-text">Dica <span id="hint-count">(3)</span></span>
@@ -128,19 +206,19 @@
   </div>
 
   <div class="number-pad" id="number-pad">
-    <button class="num-btn" data-num="1">1</button>
-    <button class="num-btn" data-num="2">2</button>
-    <button class="num-btn" data-num="3">3</button>
-    <button class="num-btn" data-num="4">4</button>
-    <button class="num-btn" data-num="5">5</button>
-    <button class="num-btn" data-num="6">6</button>
-    <button class="num-btn" data-num="7">7</button>
-    <button class="num-btn" data-num="8">8</button>
-    <button class="num-btn" data-num="9">9</button>
+    <button class="num-btn" data-num="1"><span class="num-digit">1</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="2"><span class="num-digit">2</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="3"><span class="num-digit">3</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="4"><span class="num-digit">4</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="5"><span class="num-digit">5</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="6"><span class="num-digit">6</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="7"><span class="num-digit">7</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="8"><span class="num-digit">8</span><span class="num-remaining">8</span></button>
+    <button class="num-btn" data-num="9"><span class="num-digit">9</span><span class="num-remaining">8</span></button>
   </div>
 </section>
 
-<!-- ===================== TELA: VITÓRIA (1 jogador) ===================== -->
+<!-- ===================== TELA: VITÓRIA (Modo Normal) ===================== -->
 <section id="screen-win" class="screen">
   <div class="result-content">
     <div class="result-emoji">🎉</div>
@@ -151,6 +229,10 @@
       <div class="result-stat">
         <span class="result-stat-label">Tempo</span>
         <span class="result-stat-value" id="win-time">00:00</span>
+      </div>
+      <div class="result-stat">
+        <span class="result-stat-label">Pontos</span>
+        <span class="result-stat-value" id="win-score">0</span>
       </div>
       <div class="result-stat">
         <span class="result-stat-label">Erros</span>
@@ -171,7 +253,7 @@
   </div>
 </section>
 
-<!-- ===================== TELA: GAME OVER (limite de erros) ===================== -->
+<!-- ===================== TELA: GAME OVER (limite de erros, Modo Normal) ===================== -->
 <section id="screen-gameover" class="screen">
   <div class="result-content">
     <div class="result-emoji">😔</div>
@@ -185,31 +267,106 @@
   </div>
 </section>
 
-<!-- ===================== TELA: RESULTADO (2 jogadores) ===================== -->
-<section id="screen-2p-result" class="screen">
-  <div class="result-content">
-    <div class="result-emoji" id="result-2p-emoji">🏆</div>
-    <h2 class="result-title" id="result-2p-title">Fim de jogo!</h2>
+<!-- ===================== TELA: RESULTADO DO DESAFIO ===================== -->
+<section id="screen-challenge-result" class="screen">
+  <div class="result-content result-content-wide">
+    <div class="result-emoji" id="challenge-result-emoji">🏁</div>
+    <h2 class="result-title" id="challenge-result-title">Resultado do desafio</h2>
+    <p class="result-subtitle" id="challenge-result-subtitle">Dificuldade: —</p>
 
-    <div class="score-board">
-      <div class="score-card player1" id="score-card-1">
-        <span class="score-card-name">Jogador 1</span>
-        <span class="score-card-value" id="final-score-1">0</span>
-        <span class="score-card-crown" id="crown-1">👑</span>
+    <div class="result-stats">
+      <div class="result-stat">
+        <span class="result-stat-label">Tempo</span>
+        <span class="result-stat-value" id="challenge-my-time">00:00</span>
       </div>
-      <div class="score-card player2" id="score-card-2">
-        <span class="score-card-name">Jogador 2</span>
-        <span class="score-card-value" id="final-score-2">0</span>
-        <span class="score-card-crown" id="crown-2">👑</span>
+      <div class="result-stat">
+        <span class="result-stat-label">Pontos</span>
+        <span class="result-stat-value" id="challenge-my-score">0</span>
       </div>
+      <div class="result-stat">
+        <span class="result-stat-label">Erros</span>
+        <span class="result-stat-value" id="challenge-my-mistakes">0</span>
+      </div>
+      <div class="result-stat">
+        <span class="result-stat-label">Corretas</span>
+        <span class="result-stat-value" id="challenge-my-correct">0/0</span>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-share-result">
+      <span class="btn-icon">📤</span>
+      <span class="btn-text"><span class="btn-title">Compartilhar meu resultado</span></span>
+    </button>
+
+    <div class="compare-box">
+      <p class="compare-label">Já tem o código de resultado do seu amigo? Cole abaixo:</p>
+      <div class="compare-input-row">
+        <input type="text" id="compare-code-input" class="compare-input" placeholder="Colar código do resultado…" />
+        <button class="btn btn-secondary compare-btn" id="btn-compare-result">Comparar</button>
+      </div>
+      <div class="compare-result" id="compare-result"></div>
     </div>
 
     <div class="result-buttons">
-      <button class="btn btn-primary" id="btn-2p-play-again">Jogar novamente</button>
-      <button class="btn btn-ghost" id="btn-2p-menu">Voltar ao menu</button>
+      <button class="btn btn-ghost" id="btn-challenge-result-menu">Voltar ao menu</button>
     </div>
   </div>
 </section>
+
+<!-- ===================== MODAL: CONFIGURAÇÕES ===================== -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Configurações</h3>
+      <button class="icon-btn" id="btn-close-settings" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="settings-row">
+        <span>Tema</span>
+        <div class="segmented" id="theme-segmented">
+          <button data-theme-choice="auto" class="segmented-btn">Auto</button>
+          <button data-theme-choice="light" class="segmented-btn">Claro</button>
+          <button data-theme-choice="dark" class="segmented-btn">Escuro</button>
+        </div>
+      </div>
+
+      <label class="settings-row settings-toggle-row">
+        <span>Destacar números iguais</span>
+        <input type="checkbox" id="setting-highlight-same" checked />
+      </label>
+
+      <label class="settings-row settings-toggle-row">
+        <span>Limite de 3 erros encerra o jogo</span>
+        <input type="checkbox" id="setting-mistake-limit" checked />
+      </label>
+
+      <button class="btn btn-ghost settings-reset-btn" id="btn-reset-records">
+        Apagar recordes e favoritos
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: FAVORITOS ===================== -->
+<div class="modal-overlay" id="modal-favorites">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Puzzles favoritos</h3>
+      <button class="icon-btn" id="btn-close-favorites" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="favorites-list" id="favorites-list"></div>
+      <p class="favorites-empty" id="favorites-empty">
+        Nenhum puzzle favoritado ainda. Toque na ⭐ durante o jogo para
+        salvar o tabuleiro atual aqui.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script src="js/sudoku.js"></script>
 <script src="js/game.js"></script>
