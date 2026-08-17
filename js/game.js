@@ -711,6 +711,20 @@
     // Número Fixo ligado), mesmo sem nenhuma célula selecionada.
     const highlightValue = state.selectedNumber || 0;
 
+    // Quais dos 9 quadrantes 3x3 já contêm o número em foco — soma-se ao
+    // destaque de linha/coluna existente, não o substitui.
+    let boxHasHighlight = null;
+    if (settings.highlightSame && highlightValue !== 0) {
+      boxHasHighlight = Array.from({ length: 3 }, () => Array(3).fill(false));
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (state.current[r][c] === highlightValue) {
+            boxHasHighlight[Math.floor(r / 3)][Math.floor(c / 3)] = true;
+          }
+        }
+      }
+    }
+
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
         const cell = state.cellEls[r][c];
@@ -718,8 +732,19 @@
         const isGiven = state.given[r][c];
         const isSelectedCell = !!selected && r === selected.row && c === selected.col;
 
-        cell.classList.remove("selected", "related", "same-number", "number-blocked", "error");
+        cell.classList.remove(
+          "selected",
+          "related",
+          "same-number",
+          "number-blocked",
+          "number-box",
+          "error"
+        );
         cell.classList.toggle("given", isGiven);
+
+        if (boxHasHighlight && boxHasHighlight[Math.floor(r / 3)][Math.floor(c / 3)]) {
+          cell.classList.add("number-box");
+        }
 
         if (value !== 0) {
           cell.textContent = value;

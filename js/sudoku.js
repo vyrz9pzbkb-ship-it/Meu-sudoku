@@ -184,13 +184,19 @@ const SudokuEngine = (() => {
 
   const DIFFICULTY_ORDER = ["facil", "medio", "dificil", "radical"];
 
+  /** Confere, com o solver de backtracking, se o puzzle tem exatamente uma solução. */
+  function hasUniqueSolution(puzzle) {
+    return countSolutions(puzzle, 2) === 1;
+  }
+
   /**
    * Gera um puzzle removendo células de um tabuleiro completo, garantindo
-   * que a solução permaneça única a cada remoção. Determinístico: a mesma
+   * que a solução permaneça única a cada remoção (o solver de backtracking
+   * roda depois de cada remoção candidata). Determinístico: a mesma
    * dificuldade + seed sempre produz o mesmo puzzle.
    */
-  function generatePuzzle(difficulty, seed) {
-    const rng = createRng(seed ?? generateRandomSeedId());
+  function generatePuzzleOnce(difficulty, seed) {
+    const rng = createRng(seed);
     const solution = generateFullBoard(rng);
     const puzzle = cloneBoard(solution);
     const targetClues = DIFFICULTY_CLUES[difficulty] ?? 32;
@@ -211,8 +217,7 @@ const SudokuEngine = (() => {
       const backup = puzzle[row][col];
       puzzle[row][col] = 0;
 
-      const solutions = countSolutions(puzzle, 2);
-      if (solutions === 1) {
+      if (hasUniqueSolution(puzzle)) {
         removed++;
       } else {
         puzzle[row][col] = backup;
@@ -220,6 +225,35 @@ const SudokuEngine = (() => {
     }
 
     return { puzzle, solution };
+  }
+
+  /**
+   * Gera um puzzle (ver generatePuzzleOnce) e faz uma auditoria final com o
+   * solver antes de devolver: confirma que o puzzle gerado tem exatamente
+   * uma solução E que essa solução bate com o tabuleiro completo original.
+   * Isso não deveria falhar nunca, dado que cada remoção já é validada —
+   * mas serve de rede de segurança contra qualquer regressão futura no
+   * algoritmo de remoção: se a auditoria falhar, gera de novo com uma seed
+   * derivada em vez de entregar um puzzle não garantidamente único.
+   */
+  function generatePuzzle(difficulty, seed) {
+    const baseSeed = seed ?? generateRandomSeedId();
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const attemptSeed = attempt === 0 ? baseSeed : `${baseSeed}#retry${attempt}`;
+      const { puzzle, solution } = generatePuzzleOnce(difficulty, attemptSeed);
+
+      const solved = solveBoard(puzzle);
+      const matchesSolution = JSON.stringify(solved) === JSON.stringify(solution);
+
+      if (hasUniqueSolution(puzzle) && matchesSolution) {
+        return { puzzle, solution };
+      }
+      // Não deveria acontecer — mas se acontecer, tenta de novo em vez de
+      // devolver um puzzle sem garantia de solução única.
+    }
+
+    throw new Error("Não foi possível gerar um puzzle com solução única.");
   }
 
   function hasConflict(board, row, col, num) {
@@ -267,6 +301,7 @@ const SudokuEngine = (() => {
     generatePuzzle,
     solveBoard,
     hasConflict,
+    hasUniqueSolution,
     candidatesFor,
     isBoardComplete,
     cloneBoard,

@@ -14,6 +14,10 @@
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --color-accent-soft: #dbe6fd;
+  /* Destaque "mesmo número": mais saturado/escuro que o soft acima, pra não
+     parecer pastel, mas ainda claramente mais suave que o azul sólido da
+     célula selecionada. */
+  --color-accent-medium: #4a7fe8;
 
   --color-error: #e0384e;
   --color-error-soft: #fbe3e6;
@@ -52,6 +56,7 @@
     --color-accent: #5b8def;
     --color-accent-hover: #7ba3f2;
     --color-accent-soft: #1c2c4c;
+    --color-accent-medium: #3d5fa8;
 
     --color-error: #f16472;
     --color-error-soft: #402028;
@@ -77,6 +82,7 @@
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --color-accent-soft: #dbe6fd;
+  --color-accent-medium: #4a7fe8;
   --color-error: #e0384e;
   --color-error-soft: #fbe3e6;
   --color-success: #16a34a;
@@ -97,6 +103,7 @@
   --color-accent: #5b8def;
   --color-accent-hover: #7ba3f2;
   --color-accent-soft: #1c2c4c;
+  --color-accent-medium: #3d5fa8;
   --color-error: #f16472;
   --color-error-soft: #402028;
   --color-success: #4ade80;
@@ -907,8 +914,15 @@ h1, h2, h3, p {
   background: var(--color-surface-alt);
 }
 
+/* Quadrante 3x3 que já contém o número em foco — em cima do destaque de
+   linha/coluna, nunca no lugar dele. */
+.cell.number-box {
+  background: var(--color-surface-alt);
+}
+
 .cell.same-number {
-  background: var(--color-accent-soft);
+  background: var(--color-accent-medium);
+  color: var(--color-text) !important;
 }
 
 .cell.selected {
