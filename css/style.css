@@ -891,6 +891,10 @@ h1, h2, h3, p {
   background: var(--color-surface-alt);
 }
 
+.cell.number-blocked {
+  background: var(--color-surface-alt);
+}
+
 .cell.same-number {
   background: var(--color-accent-soft);
 }

@@ -43,7 +43,7 @@
     selected: null,
     pencilMode: false,
     quickFillMode: false, // toggle "Número Fixo"
-    quickFillNumber: null, // número travado no painel enquanto o modo está ligado
+    selectedNumber: null, // número atualmente em foco (painel ou célula preenchida) — usado para destaque e, com o Número Fixo ligado, também trava o preenchimento automático
     mistakes: 0,
     hintsLeft: HINT_LIMIT,
     scoreCorrect: 0,
@@ -366,7 +366,7 @@
       state.selected = null;
       state.pencilMode = false;
       state.quickFillMode = false;
-      state.quickFillNumber = null;
+      state.selectedNumber = null;
       state.mistakes = saved.mistakes;
       state.hintsLeft = saved.hintsLeft;
       state.scoreCorrect = saved.scoreCorrect;
@@ -551,7 +551,7 @@
     state.selected = null;
     state.pencilMode = false;
     state.quickFillMode = false;
-    state.quickFillNumber = null;
+    state.selectedNumber = null;
     state.mistakes = 0;
     state.hintsLeft = HINT_LIMIT;
     state.scoreCorrect = 0;
@@ -663,23 +663,29 @@
 
     if (
       state.quickFillMode &&
-      state.quickFillNumber &&
+      state.selectedNumber &&
       isCellEditable(row, col) &&
       state.current[row][col] === 0
     ) {
       // Com o Lápis ligado, o número travado vira anotação em vez de valor
       // definitivo — assim dá pra marcar candidatos rapidamente célula a
-      // célula sem perder o modo de anotação.
+      // célula sem perder o modo de anotação. Tocar de novo na mesma
+      // anotação remove ela (toggleNote já inverte o bit).
       if (state.pencilMode) {
-        toggleNote(row, col, state.quickFillNumber);
+        toggleNote(row, col, state.selectedNumber);
       } else {
-        placeNumberNormal(row, col, state.quickFillNumber);
+        placeNumberNormal(row, col, state.selectedNumber);
       }
     }
   }
 
   function selectCell(row, col) {
     state.selected = { row, col };
+    // Selecionar uma célula já preenchida "adota" o número dela para fins
+    // de destaque (e também trava esse número se o Número Fixo estiver
+    // ligado). Selecionar uma célula vazia mantém o número em foco atual.
+    const value = state.current[row][col];
+    if (value !== 0) state.selectedNumber = value;
     updateAllCells();
   }
 
@@ -694,12 +700,11 @@
 
   function updateAllCells() {
     const selected = state.selected;
-    const selectedValue = selected ? state.current[selected.row][selected.col] : 0;
-    // No modo "Número Fixo", o número travado no painel manda no destaque de
-    // "mesmo número" — funciona mesmo sem nenhuma célula selecionada, igual
-    // a apps de Sudoku que destacam todas as ocorrências ao tocar o número.
-    const highlightValue =
-      state.quickFillMode && state.quickFillNumber ? state.quickFillNumber : selectedValue;
+    // O número em foco (state.selectedNumber) manda no destaque de "mesmo
+    // número" — vem de tocar um número no painel ou de selecionar uma
+    // célula já preenchida, e funciona em qualquer modo (normal ou com o
+    // Número Fixo ligado), mesmo sem nenhuma célula selecionada.
+    const highlightValue = state.selectedNumber || 0;
 
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -708,7 +713,7 @@
         const isGiven = state.given[r][c];
         const isSelectedCell = !!selected && r === selected.row && c === selected.col;
 
-        cell.classList.remove("selected", "related", "same-number", "error");
+        cell.classList.remove("selected", "related", "same-number", "number-blocked", "error");
         cell.classList.toggle("given", isGiven);
 
         if (value !== 0) {
@@ -731,13 +736,14 @@
           if (isSelectedCell) cell.classList.add("selected");
         }
 
-        if (
-          settings.highlightSame &&
-          highlightValue !== 0 &&
-          value === highlightValue &&
-          !isSelectedCell
-        ) {
-          cell.classList.add("same-number");
+        if (settings.highlightSame && highlightValue !== 0) {
+          if (value === highlightValue && !isSelectedCell) {
+            // já contém o número em foco
+            cell.classList.add("same-number");
+          } else if (value === 0 && SudokuEngine.hasConflict(state.current, r, c, highlightValue)) {
+            // célula vazia onde esse número não pode entrar (mesma linha/coluna/quadrante)
+            cell.classList.add("number-blocked");
+          }
         }
       }
     }
@@ -753,8 +759,8 @@
         if (v !== 0) counts[v]++;
       }
     }
-    if (state.quickFillNumber && counts[state.quickFillNumber] >= 9) {
-      state.quickFillNumber = null; // número esgotado: solta o trava automaticamente
+    if (state.selectedNumber && counts[state.selectedNumber] >= 9) {
+      state.selectedNumber = null; // número esgotado: solta o foco automaticamente
     }
 
     $all(".num-btn").forEach((btn) => {
@@ -762,7 +768,7 @@
       const remaining = Math.max(0, 9 - counts[num]);
       btn.querySelector(".num-remaining").textContent = remaining;
       btn.classList.toggle("disabled", remaining === 0);
-      btn.classList.toggle("locked", state.quickFillMode && num === state.quickFillNumber);
+      btn.classList.toggle("locked", num === state.selectedNumber);
     });
   }
 
@@ -917,21 +923,22 @@
 
   function toggleQuickFillMode() {
     state.quickFillMode = !state.quickFillMode;
-    if (!state.quickFillMode) state.quickFillNumber = null;
+    // Não limpa o número em foco: o destaque de "mesmo número" continua
+    // funcionando no modo normal, só o preenchimento automático ao tocar
+    // uma célula é que depende do toggle estar ligado.
     $("#btn-quick-fill").classList.toggle("active", state.quickFillMode);
     $("#btn-quick-fill").setAttribute("aria-pressed", String(state.quickFillMode));
     updateAllCells();
   }
 
-  // Tratamento de um toque no painel de números: no modo "Número Fixo" só
-  // trava/destrava o número ativo (e já destaca todas as ocorrências dele
-  // no tabuleiro); fora dele, preenche/anota normalmente na célula selecionada.
+  // Tratamento de um toque no painel de números: sempre coloca esse número
+  // em foco (destacando todas as ocorrências dele no tabuleiro, mesmo sem
+  // nenhuma célula selecionada); com o Número Fixo desligado, também
+  // preenche/anota normalmente na célula selecionada, se houver uma.
   function onNumberPadTap(num) {
-    if (state.quickFillMode) {
-      state.quickFillNumber = num;
-      updateAllCells();
-      return;
-    }
+    state.selectedNumber = num;
+    updateAllCells();
+    if (state.quickFillMode) return;
     placeNumber(num);
   }
 
