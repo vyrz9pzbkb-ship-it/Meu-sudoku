@@ -53,12 +53,15 @@
     paused: false,
     gameOver: false,
     cellEls: null, // cache de elementos DOM [r][c]
+    originTab: "home", // para qual aba voltar ao sair do jogo/telas de resultado
+    challengeOutcomeRecorded: false,
   };
 
   let pendingSelection = "normal"; // o que fazer depois de escolher dificuldade
   let pendingInvite = null; // {seedId, difficulty} vindo de um link de desafio
   let pendingCompareCode = null; // código de resultado embutido no link (?r=)
   let toastTimeoutId = null;
+  let personalFilter = "todos";
 
   // ------------------------------------------------------------------
   // Configurações (localStorage)
@@ -89,6 +92,7 @@
   function showScreen(id) {
     $all(".screen").forEach((el) => el.classList.remove("active"));
     $(`#${id}`).classList.add("active");
+    $("#bottom-nav").classList.toggle("visible", id.startsWith("screen-tab-"));
   }
 
   function formatTime(totalSeconds) {
@@ -175,11 +179,6 @@
       const diff = el.dataset.best;
       el.textContent = records[diff] ? `⏱ ${formatTime(records[diff])}` : "";
     });
-    const summary = Object.keys(DIFFICULTY_LABELS)
-      .filter((d) => records[d])
-      .map((d) => `${DIFFICULTY_LABELS[d]} ${formatTime(records[d])}`)
-      .join("  ·  ");
-    $("#menu-records").textContent = summary ? `Melhores tempos — ${summary}` : "";
   }
 
   function nextSequenceNumber(difficulty) {
@@ -248,6 +247,7 @@
       `;
       item.querySelector(".favorite-play-btn").addEventListener("click", () => {
         closeModal("modal-favorites");
+        state.originTab = "personal";
         beginPuzzle("normal", null, fav.difficulty, fav.seedId);
       });
       item.querySelector(".favorite-remove-btn").addEventListener("click", () => {
@@ -257,6 +257,122 @@
       });
       list.appendChild(item);
     });
+  }
+
+  // ------------------------------------------------------------------
+  // Streak de dias jogados, estatísticas pessoais e desafios (localStorage)
+  // ------------------------------------------------------------------
+  const STREAK_KEY = "sudoku-streak";
+  const STATS_KEY = "sudoku-stats";
+  const CHALLENGE_STATS_KEY = "sudoku-challenge-stats";
+  const INPROGRESS_KEY = "sudoku-in-progress";
+
+  function updateDailyStreak() {
+    const todayStr = new Date().toDateString();
+    const data = loadJSON(STREAK_KEY, { count: 0, lastPlayedDate: null });
+    if (data.lastPlayedDate === todayStr) return data.count;
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    data.count = data.lastPlayedDate === yesterday.toDateString() ? data.count + 1 : 1;
+    data.lastPlayedDate = todayStr;
+    localStorage.setItem(STREAK_KEY, JSON.stringify(data));
+    return data.count;
+  }
+
+  function getStreakCount() {
+    return loadJSON(STREAK_KEY, { count: 0 }).count;
+  }
+
+  function loadStats() {
+    return loadJSON(STATS_KEY, {});
+  }
+
+  function updateDifficultyStats(difficulty, success, mistakes) {
+    const stats = loadStats();
+    const d = stats[difficulty] || { completed: 0, winsNoMistakes: 0, currentStreak: 0, bestStreak: 0 };
+    if (success) {
+      d.completed += 1;
+      if (mistakes === 0) d.winsNoMistakes += 1;
+      d.currentStreak += 1;
+      if (d.currentStreak > d.bestStreak) d.bestStreak = d.currentStreak;
+    } else {
+      d.currentStreak = 0;
+    }
+    stats[difficulty] = d;
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  }
+
+  function loadChallengeStats() {
+    return loadJSON(CHALLENGE_STATS_KEY, {});
+  }
+
+  function recordChallengeOutcome(difficulty, outcome) {
+    const stats = loadChallengeStats();
+    const d = stats[difficulty] || { wins: 0, losses: 0, draws: 0 };
+    if (outcome === "win") d.wins += 1;
+    else if (outcome === "loss") d.losses += 1;
+    else d.draws += 1;
+    stats[difficulty] = d;
+    localStorage.setItem(CHALLENGE_STATS_KEY, JSON.stringify(stats));
+  }
+
+  function saveInProgressGame() {
+    if (state.mode !== "normal" || state.gameOver) return;
+    const data = {
+      difficulty: state.difficulty,
+      seedId: state.seedId,
+      current: state.current,
+      notes: state.notes,
+      mistakes: state.mistakes,
+      hintsLeft: state.hintsLeft,
+      scoreCorrect: state.scoreCorrect,
+      elapsedSeconds: state.elapsedSeconds,
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(INPROGRESS_KEY, JSON.stringify(data));
+  }
+
+  function clearInProgressGame() {
+    localStorage.removeItem(INPROGRESS_KEY);
+  }
+
+  function loadInProgressGame() {
+    return loadJSON(INPROGRESS_KEY, null);
+  }
+
+  function resumeInProgressGame() {
+    const saved = loadInProgressGame();
+    if (!saved) return;
+
+    state.originTab = "home";
+    showScreen("screen-game");
+    const boardEl = $("#board");
+    boardEl.innerHTML = '<div class="loading">Carregando…</div>';
+
+    setTimeout(() => {
+      const { puzzle, solution } = SudokuEngine.generatePuzzle(saved.difficulty, saved.seedId);
+      state.mode = "normal";
+      state.role = null;
+      state.difficulty = saved.difficulty;
+      state.seedId = saved.seedId;
+      state.puzzle = puzzle;
+      state.solution = solution;
+      state.current = saved.current;
+      state.given = puzzle.map((row) => row.map((v) => v !== 0));
+      state.notes = saved.notes;
+      state.selected = null;
+      state.pencilMode = false;
+      state.mistakes = saved.mistakes;
+      state.hintsLeft = saved.hintsLeft;
+      state.scoreCorrect = saved.scoreCorrect;
+      state.scoreBonus = 0;
+      state.undoStack = [];
+      state.elapsedSeconds = saved.elapsedSeconds;
+      state.paused = false;
+      state.gameOver = false;
+      setupGameUI({ isResume: true });
+    }, 30);
   }
 
   // ------------------------------------------------------------------
@@ -318,16 +434,88 @@
   }
 
   // ------------------------------------------------------------------
-  // Navegação
+  // Navegação por abas
   // ------------------------------------------------------------------
+  function showTab(tab) {
+    showScreen(`screen-tab-${tab}`);
+    $all(".nav-tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
+    if (tab === "home") renderHomeTab();
+    else if (tab === "battle") renderBattleTab();
+    else if (tab === "personal") renderPersonalTab(personalFilter);
+  }
+
+  function renderHomeTab() {
+    const bestTimes = loadRecords();
+    const times = Object.values(bestTimes);
+    const overallBest = times.length ? Math.min(...times) : null;
+    $("#home-best-time").textContent = overallBest != null ? formatTime(overallBest) : "—";
+
+    const saved = loadInProgressGame();
+    const continueCard = $("#home-continue-card");
+    if (saved) {
+      continueCard.style.display = "flex";
+      $("#home-continue-difficulty").textContent = DIFFICULTY_LABELS[saved.difficulty] || saved.difficulty;
+      $("#home-continue-time").textContent = formatTime(saved.elapsedSeconds);
+      $("#home-streak-badge").textContent = `🔥 ${getStreakCount()}`;
+    } else {
+      continueCard.style.display = "none";
+    }
+  }
+
+  function renderBattleTab() {
+    const challengeStats = loadChallengeStats();
+    const diffs = Object.keys(DIFFICULTY_LABELS);
+    const wins = diffs.reduce((sum, d) => sum + (challengeStats[d]?.wins || 0), 0);
+    const losses = diffs.reduce((sum, d) => sum + (challengeStats[d]?.losses || 0), 0);
+    $("#battle-wins").textContent = wins;
+    $("#battle-losses").textContent = losses;
+  }
+
+  function renderPersonalTab(filter) {
+    personalFilter = filter;
+    $all(".filter-pill").forEach((btn) => btn.classList.toggle("active", btn.dataset.filter === filter));
+
+    const stats = loadStats();
+    const bestTimes = loadRecords();
+    const challengeStats = loadChallengeStats();
+    const diffs = Object.keys(DIFFICULTY_LABELS);
+
+    let completed, winsNoMistakes, bestStreak, bestTime, chWins, chLosses;
+
+    if (filter === "todos") {
+      completed = diffs.reduce((sum, d) => sum + (stats[d]?.completed || 0), 0);
+      winsNoMistakes = diffs.reduce((sum, d) => sum + (stats[d]?.winsNoMistakes || 0), 0);
+      bestStreak = Math.max(0, ...diffs.map((d) => stats[d]?.bestStreak || 0));
+      const times = diffs.map((d) => bestTimes[d]).filter((t) => t != null);
+      bestTime = times.length ? Math.min(...times) : null;
+      chWins = diffs.reduce((sum, d) => sum + (challengeStats[d]?.wins || 0), 0);
+      chLosses = diffs.reduce((sum, d) => sum + (challengeStats[d]?.losses || 0), 0);
+    } else {
+      const d = stats[filter] || {};
+      completed = d.completed || 0;
+      winsNoMistakes = d.winsNoMistakes || 0;
+      bestStreak = d.bestStreak || 0;
+      bestTime = bestTimes[filter] ?? null;
+      const cs = challengeStats[filter] || {};
+      chWins = cs.wins || 0;
+      chLosses = cs.losses || 0;
+    }
+
+    $("#stat-completed").textContent = completed;
+    $("#stat-wins-clean").textContent = winsNoMistakes;
+    $("#stat-best-streak").textContent = bestStreak;
+    $("#stat-best-time").textContent = bestTime != null ? formatTime(bestTime) : "—";
+    $("#stat-challenge-record").textContent = `${chWins}V / ${chLosses}D`;
+  }
+
   function goToMenu() {
     stopTimer();
-    renderRecords();
-    showScreen("screen-menu");
+    showTab(state.originTab || "home");
   }
 
   function goToDifficultySelection(selection) {
     pendingSelection = selection;
+    state.originTab = selection === "challenge" ? "battle" : "home";
     $("#difficulty-screen-title").textContent =
       selection === "challenge" ? "Dificuldade do desafio" : "Escolha a dificuldade";
     renderRecords();
@@ -368,13 +556,16 @@
     state.gameOver = false;
   }
 
-  function setupGameUI() {
+  function setupGameUI(options = {}) {
+    const { isResume = false } = options;
+
     $("#stat-difficulty").textContent = DIFFICULTY_LABELS[state.difficulty];
-    $("#stat-timer").textContent = "00:00";
-    $("#stat-mistakes").textContent = "0/3";
+    $("#stat-timer").textContent = formatTime(state.elapsedSeconds);
+    $("#stat-mistakes").textContent = `${state.mistakes}/3`;
     $all(".stat").forEach((el) => el.classList.remove("limit-close"));
+    if (state.mistakes >= 2) $("#stat-mistakes").closest(".stat").classList.add("limit-close");
     $("#hint-count").textContent = `(${state.hintsLeft})`;
-    $("#btn-hint").disabled = false;
+    $("#btn-hint").disabled = state.hintsLeft <= 0;
     $("#btn-undo").disabled = true;
     $("#btn-pencil").classList.remove("active");
     $("#pause-overlay").classList.remove("visible");
@@ -384,11 +575,14 @@
     if (state.mode === "challenge") {
       const roleLabel = state.role === "creator" ? "Seu desafio" : "Desafio recebido";
       $("#game-title").textContent = `${roleLabel} · ${DIFFICULTY_LABELS[state.difficulty]}`;
+    } else if (isResume) {
+      $("#game-title").textContent = `Continuando · ${DIFFICULTY_LABELS[state.difficulty]}`;
     } else {
       const seq = nextSequenceNumber(state.difficulty);
       $("#game-title").textContent = `Sequência ${seq}`;
     }
 
+    updateDailyStreak();
     updateFavoriteButton();
     renderBoard();
     updateScoreUI();
@@ -568,6 +762,7 @@
     updateMistakesUI();
     updateScoreUI();
     updateAllCells();
+    saveInProgressGame();
   }
 
   // ------------------------------------------------------------------
@@ -612,6 +807,7 @@
     pushSnapshot();
     state.notes[row][col][num - 1] = !state.notes[row][col][num - 1];
     updateAllCells();
+    saveInProgressGame();
   }
 
   function placeNumberNormal(row, col, num) {
@@ -631,6 +827,7 @@
     updateScoreUI();
     flashCell(row, col);
     updateAllCells();
+    saveInProgressGame();
 
     if (settings.mistakeLimitEnabled && state.mistakes >= 3) {
       finishGame(false);
@@ -655,6 +852,7 @@
       state.notes[row][col] = Array(9).fill(false);
     }
     updateAllCells();
+    saveInProgressGame();
   }
 
   function quickNotes() {
@@ -670,6 +868,7 @@
       }
     }
     updateAllCells();
+    saveInProgressGame();
     showToast("Anotações rápidas preenchidas ✏️");
   }
 
@@ -707,6 +906,7 @@
     }
 
     updateAllCells();
+    saveInProgressGame();
     checkWin();
   }
 
@@ -787,6 +987,8 @@
   function finishGame(success) {
     state.gameOver = true;
     stopTimer();
+    clearInProgressGame();
+    updateDifficultyStats(state.difficulty, success, state.mistakes);
 
     if (success) {
       const multiplier = DIFFICULTY_BONUS_MULTIPLIER[state.difficulty] ?? 1;
@@ -848,6 +1050,7 @@
     };
     localStorage.setItem(`sudoku-challenge-result-${state.seedId}`, JSON.stringify(result));
     state.lastChallengeResult = result;
+    state.challengeOutcomeRecorded = false;
 
     $("#challenge-result-emoji").textContent = success ? "🏁" : "😕";
     $("#challenge-result-title").textContent = success
@@ -922,20 +1125,28 @@
     }
 
     let winnerText;
+    let outcome; // 'win' | 'loss' | 'draw' (do ponto de vista de "mine")
     if (mine.finished && theirs.finished) {
-      if (mine.time < theirs.time) winnerText = "🏆 Você venceu! Terminou mais rápido.";
-      else if (theirs.time < mine.time) winnerText = "🏆 Seu amigo venceu! Terminou mais rápido.";
-      else winnerText = "🤝 Empate! Mesmo tempo.";
+      if (mine.time < theirs.time) { winnerText = "🏆 Você venceu! Terminou mais rápido."; outcome = "win"; }
+      else if (theirs.time < mine.time) { winnerText = "🏆 Seu amigo venceu! Terminou mais rápido."; outcome = "loss"; }
+      else { winnerText = "🤝 Empate! Mesmo tempo."; outcome = "draw"; }
     } else if (mine.finished && !theirs.finished) {
       winnerText = "🏆 Você venceu! Foi o único a terminar.";
+      outcome = "win";
     } else if (!mine.finished && theirs.finished) {
       winnerText = "🏆 Seu amigo venceu! Foi o único a terminar.";
+      outcome = "loss";
     } else {
       const myRatio = mine.filledCorrect / Math.max(1, mine.totalToFill);
       const theirRatio = theirs.filledCorrect / Math.max(1, theirs.totalToFill);
-      if (myRatio > theirRatio) winnerText = "🏆 Você venceu! Acertou mais números.";
-      else if (theirRatio > myRatio) winnerText = "🏆 Seu amigo venceu! Acertou mais números.";
-      else winnerText = "🤝 Empate! Mesmo número de acertos.";
+      if (myRatio > theirRatio) { winnerText = "🏆 Você venceu! Acertou mais números."; outcome = "win"; }
+      else if (theirRatio > myRatio) { winnerText = "🏆 Seu amigo venceu! Acertou mais números."; outcome = "loss"; }
+      else { winnerText = "🤝 Empate! Mesmo número de acertos."; outcome = "draw"; }
+    }
+
+    if (!state.challengeOutcomeRecorded) {
+      recordChallengeOutcome(mine.difficulty, outcome);
+      state.challengeOutcomeRecorded = true;
     }
 
     box.innerHTML = `
@@ -969,6 +1180,7 @@
     if (resultCode) pendingCompareCode = resultCode;
 
     if (seedId && difficulty && DIFFICULTY_LABELS[difficulty]) {
+      state.originTab = "battle";
       openInvite(seedId, difficulty);
       return true;
     }
@@ -979,8 +1191,25 @@
   // Event listeners
   // ------------------------------------------------------------------
   function attachEvents() {
-    $("#btn-normal-mode").addEventListener("click", () => goToDifficultySelection("normal"));
-    $("#btn-friend-mode").addEventListener("click", () => goToDifficultySelection("challenge"));
+    // Navegação por abas
+    $all(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => showTab(btn.dataset.tab));
+    });
+
+    // Aba Início
+    $("#btn-new-game").addEventListener("click", () => goToDifficultySelection("normal"));
+    $("#btn-continue-game").addEventListener("click", resumeInProgressGame);
+    $("#btn-how-to-play").addEventListener("click", () => openModal("modal-how-to-play"));
+    $("#btn-close-how-to-play").addEventListener("click", () => closeModal("modal-how-to-play"));
+
+    // Aba Batalha
+    $("#btn-new-challenge").addEventListener("click", () => goToDifficultySelection("challenge"));
+
+    // Aba Pessoal
+    $all(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => renderPersonalTab(btn.dataset.filter));
+    });
+
     $("#btn-back-from-difficulty").addEventListener("click", goToMenu);
 
     $all(".difficulty-btn").forEach((btn) => {
@@ -1128,6 +1357,6 @@
     renderRecords();
 
     const handledByRoute = parseUrlRoute();
-    if (!handledByRoute) showScreen("screen-menu");
+    if (!handledByRoute) showTab("home");
   });
 })();

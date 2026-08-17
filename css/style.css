@@ -147,47 +147,20 @@ h1, h2, h3, p {
 }
 
 /* ==========================================================================
-   Menu principal
+   Abas principais (Início / Batalha / Pessoal)
    ========================================================================== */
 
-#screen-menu {
-  justify-content: center;
+.tab-screen {
+  padding: calc(env(safe-area-inset-top) + 20px) 20px calc(84px + env(safe-area-inset-bottom));
   align-items: center;
-  padding: 24px;
-  position: relative;
 }
 
-.menu-content {
+.tab-content {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.app-title {
-  font-size: clamp(3rem, 14vw, 4.5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-warn));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.app-subtitle {
-  margin-top: 10px;
-  color: var(--color-text-muted);
-  font-size: 1rem;
-}
-
-.menu-buttons {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 44px;
 }
 
 .link-btn {
@@ -195,29 +168,313 @@ h1, h2, h3, p {
   color: var(--color-accent);
   font-weight: 600;
   font-size: 0.9rem;
-  padding: 8px 12px;
+  padding: 10px 12px;
+  align-self: center;
 }
 
-.menu-records {
-  margin-top: 20px;
-  color: var(--color-text-faint);
-  font-size: 0.85rem;
+/* ---- Aba Início ---- */
+
+.home-header {
+  text-align: center;
 }
 
-.fab-settings {
+.app-title-sm {
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--color-accent), var(--color-warn));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.highlight-card {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.highlight-label {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.highlight-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.continue-card {
+  display: none;
+  position: relative;
+  margin-top: 16px;
+  align-items: center;
+  gap: 14px;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+
+.continue-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.continue-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.continue-meta {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.continue-btn {
+  width: auto;
+  min-height: auto;
+  padding: 10px 18px;
+  flex-shrink: 0;
+}
+
+.streak-badge {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 16px);
-  right: 16px;
-  width: 44px;
-  height: 44px;
+  top: -12px;
+  right: -8px;
+  background: var(--color-warn);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}
+
+.new-game-btn {
+  margin-top: 18px;
+  justify-content: center;
+}
+
+/* ---- Aba Batalha / Pessoal — cabeçalho comum ---- */
+
+.tab-header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.tab-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.tab-subtitle {
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+/* ---- Aba Batalha ---- */
+
+.battle-summary-card {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 22px 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.battle-summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.battle-summary-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+.battle-summary-item:first-child .battle-summary-value {
+  color: var(--color-success);
+}
+
+.battle-summary-item:last-child .battle-summary-value {
+  color: var(--color-error);
+}
+
+.battle-summary-label {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.battle-summary-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--color-border);
+}
+
+#screen-tab-battle .btn-primary {
+  margin-top: 22px;
+}
+
+/* ---- Aba Pessoal ---- */
+
+.filter-pills {
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  flex-shrink: 0;
+  padding: 9px 16px;
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  font-size: 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.filter-pill.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.stats-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-card {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card-wide {
+  grid-column: 1 / -1;
+}
+
+.stat-card-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-card-label {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.personal-links {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 4px;
+}
+
+.how-to-play-body {
+  text-align: left;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+
+.how-to-play-body ol {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Navegação inferior (bottom nav)
+   ========================================================================== */
+
+.bottom-nav {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px);
   justify-content: center;
+  gap: 4px;
+}
+
+.bottom-nav.visible {
+  display: flex;
+}
+
+.nav-tab {
+  flex: 1;
+  max-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-faint);
+}
+
+.nav-tab-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.nav-tab-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.nav-tab.active {
+  color: var(--color-accent);
 }
 
 /* ==========================================================================
@@ -1149,7 +1406,7 @@ h1, h2, h3, p {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 24px);
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
   transform: translate(-50%, 20px);
   background: var(--color-text);
   color: var(--color-bg);

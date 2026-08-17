@@ -1,28 +1,35 @@
 # Sudoku
 
-Um jogo de Sudoku completo, feito com HTML, CSS e JavaScript puro (sem frameworks e sem dependências). Inclui Modo Normal (1 jogador) e um modo **Desafiar um amigo**, assíncrono e via link — cada pessoa joga o mesmo tabuleiro no seu próprio aparelho, no seu próprio tempo.
+Um jogo de Sudoku completo, feito com HTML, CSS e JavaScript puro (sem frameworks e sem dependências). Navegação por 3 abas fixas — **Início**, **Batalha** e **Pessoal** — com Modo Normal (1 jogador) e um modo **Desafio** assíncrono via link, onde cada pessoa joga o mesmo tabuleiro no seu próprio aparelho, no seu próprio tempo.
+
+## Navegação (barra inferior)
+
+- **Início**: melhor tempo em destaque, card para continuar um jogo salvo (com selo de sequência de dias jogados 🔥), botão "Novo Jogo" e "Como Jogar"
+- **Batalha**: resumo de vitórias/derrotas em desafios e botão "Novo Desafio" (leva à seleção de dificuldade e depois à geração do link)
+- **Pessoal**: filtros por dificuldade (Fácil/Médio/Difícil/Radical/Todos os Modos) com estatísticas — jogos completados, vitórias sem erros, melhor sequência de vitórias, melhor tempo e histórico de desafios — além de favoritos e configurações
 
 ## Funcionalidades
 
-- **Tela inicial** com escolha entre Modo Normal e Desafiar um amigo
 - **Seleção de dificuldade**: Fácil, Médio, Difícil e Radical
 - **Gerador de Sudoku** em JavaScript (backtracking, com PRNG **seedado**) que cria um tabuleiro novo a cada partida, sempre com **solução única**
-- **Barra superior** durante o jogo: voltar ao menu, favoritar (⭐) o puzzle atual, compartilhar/exportar, alternar tema (claro/escuro/automático) e configurações
+- **Continuar jogo**: a partida em andamento no Modo Normal é salva automaticamente a cada jogada e pode ser retomada de onde parou, a partir da aba Início
+- **Barra superior** durante o jogo: voltar, favoritar (⭐) o puzzle atual, compartilhar/exportar, alternar tema (claro/escuro/automático) e configurações
 - **Barra de status**: pontuação (com detalhamento expansível), contador de erros (0/3), dificuldade e cronômetro com botão de pausa
 - **Tabuleiro** 9x9 com quadrantes 3x3 destacados; números fixos em negrito, preenchidos pelo jogador em azul; destaque de linha/coluna/quadrante e de todas as células com o mesmo número da célula selecionada
 - **Detecção de erros**: números que conflitam com a regra do Sudoku (repetidos na linha/coluna/quadrante) aparecem em vermelho e contam no limite de erros
 - **Ferramentas**: Desfazer, Apagar, Lápis rápido (preenche automaticamente todas as anotações possíveis), Lápis (modo de anotação manual, liga/desliga) e Dica inteligente (revela uma célula, com usos limitados e escolhendo a célula com menos possibilidades quando nenhuma está selecionada)
 - **Painel de números** com a contagem de quantos ainda faltam de cada dígito no tabuleiro; números esgotados ficam desabilitados
 - **Modo Normal**: tela de vitória com tempo, pontuação e erros; recorde de melhor tempo por dificuldade salvo no `localStorage`
-- **Modo Desafiar um amigo** (assíncrono, via link — veja detalhes abaixo)
+- **Modo Desafio** (assíncrono, via link — veja detalhes abaixo)
+- **Estatísticas pessoais** por dificuldade e histórico de desafios, calculadas e salvas automaticamente conforme você joga
 - **Favoritos**: salve puzzles específicos para jogar de novo depois
 - Visual limpo, responsivo e mobile-first, pensado para uso no iPhone
 
-## Como funciona o modo "Desafiar um amigo"
+## Como funciona a aba "Batalha" (desafio por link)
 
 Este projeto é **100% estático** (sem servidor/backend), hospedado no GitHub Pages. Por isso o desafio funciona de forma assíncrona, usando o próprio link como meio de sincronizar o puzzle:
 
-1. Você escolhe "Desafiar um amigo" e uma dificuldade → o app gera um puzzle com um **ID único (seed)**.
+1. Na aba **Batalha**, você toca em "Novo Desafio" e escolhe uma dificuldade → o app gera um puzzle com um **ID único (seed)**.
 2. Aparece uma tela com um botão **"Compartilhar desafio"**, que monta um link do tipo `.../index.html?challenge=<seed>&diff=<dificuldade>` e abre o menu de compartilhamento do navegador (ou copia o link, se o compartilhamento nativo não estiver disponível).
 3. Você pode jogar na hora ("Jogar agora") ou só compartilhar e jogar depois.
 4. Seu amigo abre o link recebido — o app usa o mesmo ID como **seed determinística** do gerador, recriando **exatamente o mesmo tabuleiro**, no aparelho dele, sem precisar de internet além de abrir a página.
@@ -95,3 +102,6 @@ Sempre que você fizer `git push` de novas alterações para a branch configurad
 - **Pontuação**: +10 por acerto, −5 por erro, −5 por dica usada, mais um bônus de conclusão (maior quanto mais rápido e mais difícil o puzzle), com o total nunca ficando negativo.
 - **Resultado do desafio**: cada resultado (tempo, erros, pontuação, se terminou, quantas células corretas) é codificado em Base64 para ser compartilhável como texto/link e comparado localmente, sem precisar de servidor.
 - **Recordes**: salvos em `localStorage` sob a chave `sudoku-best-times`, um valor (em segundos) por dificuldade, atualizado apenas no Modo Normal. Favoritos, sequência de puzzles jogados e configurações também usam `localStorage` (`sudoku-favorites`, `sudoku-sequence`, `sudoku-settings`).
+- **Continuar jogo**: o progresso do Modo Normal (tabuleiro, anotações, erros, dicas e tempo) é salvo em `sudoku-in-progress` a cada jogada, e apagado ao vencer ou perder — é o que alimenta o card "Continuar" na aba Início.
+- **Streak de dias jogados**: guardado em `sudoku-streak` como `{ count, lastPlayedDate }`; incrementa quando você joga em dias consecutivos e reinicia se pular um dia.
+- **Estatísticas pessoais**: por dificuldade, em `sudoku-stats` (`{ completed, winsNoMistakes, currentStreak, bestStreak }`), atualizadas toda vez que uma partida termina — tanto no Modo Normal quanto no Desafio. O histórico de desafios vencidos/perdidos fica em `sudoku-challenge-stats`, atualizado quando uma comparação de resultado é feita. A aba Pessoal lê esses dados direto do `localStorage` sempre que é aberta.

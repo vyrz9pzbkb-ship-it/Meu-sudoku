@@ -9,36 +9,108 @@
 </head>
 <body>
 
-<!-- ===================== TELA: MENU PRINCIPAL ===================== -->
-<section id="screen-menu" class="screen active">
-  <div class="menu-content">
-    <h1 class="app-title">Sudoku</h1>
-    <p class="app-subtitle">Treine sua mente, um número de cada vez.</p>
-
-    <div class="menu-buttons">
-      <button class="btn btn-primary" id="btn-normal-mode">
-        <span class="btn-icon">🧩</span>
-        <span class="btn-text">
-          <span class="btn-title">Modo Normal</span>
-          <span class="btn-desc">Jogue sozinho, no seu ritmo</span>
-        </span>
-      </button>
-
-      <button class="btn btn-secondary" id="btn-friend-mode">
-        <span class="btn-icon">🔗</span>
-        <span class="btn-text">
-          <span class="btn-title">Desafiar um amigo</span>
-          <span class="btn-desc">Envie um link, cada um joga no seu tempo</span>
-        </span>
-      </button>
+<!-- ===================== ABA: INÍCIO ===================== -->
+<section id="screen-tab-home" class="screen tab-screen active">
+  <div class="tab-content">
+    <div class="home-header">
+      <h1 class="app-title-sm">Sudoku Clássico</h1>
     </div>
 
-    <button class="link-btn" id="btn-open-favorites">⭐ Puzzles favoritos</button>
+    <div class="highlight-card">
+      <span class="highlight-label">Melhor tempo</span>
+      <span class="highlight-value" id="home-best-time">—</span>
+    </div>
 
-    <div class="menu-records" id="menu-records"></div>
+    <div class="continue-card" id="home-continue-card">
+      <span class="streak-badge" id="home-streak-badge">🔥 0</span>
+      <div class="continue-info">
+        <span class="continue-title">Jogo em andamento</span>
+        <span class="continue-meta">
+          <span id="home-continue-difficulty">—</span> · <span id="home-continue-time">00:00</span>
+        </span>
+      </div>
+      <button class="btn btn-primary continue-btn" id="btn-continue-game">Continuar</button>
+    </div>
+
+    <button class="btn btn-secondary new-game-btn" id="btn-new-game">
+      <span class="btn-icon">🧩</span>
+      <span class="btn-text"><span class="btn-title">Novo Jogo</span></span>
+    </button>
+
+    <button class="link-btn" id="btn-how-to-play">❓ Como Jogar</button>
   </div>
+</section>
 
-  <button class="fab-settings" id="btn-open-settings" aria-label="Configurações">⚙️</button>
+<!-- ===================== ABA: BATALHA ===================== -->
+<section id="screen-tab-battle" class="screen tab-screen">
+  <div class="tab-content">
+    <div class="tab-header">
+      <h2 class="tab-title">Batalha</h2>
+      <p class="tab-subtitle">Desafie um amigo e vejam quem resolve primeiro</p>
+    </div>
+
+    <div class="battle-summary-card">
+      <div class="battle-summary-item">
+        <span class="battle-summary-value" id="battle-wins">0</span>
+        <span class="battle-summary-label">Vitórias</span>
+      </div>
+      <div class="battle-summary-divider"></div>
+      <div class="battle-summary-item">
+        <span class="battle-summary-value" id="battle-losses">0</span>
+        <span class="battle-summary-label">Derrotas</span>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-new-challenge">
+      <span class="btn-icon">⚔️</span>
+      <span class="btn-text"><span class="btn-title">Novo Desafio</span></span>
+    </button>
+  </div>
+</section>
+
+<!-- ===================== ABA: PESSOAL ===================== -->
+<section id="screen-tab-personal" class="screen tab-screen">
+  <div class="tab-content">
+    <div class="tab-header">
+      <h2 class="tab-title">Pessoal</h2>
+    </div>
+
+    <div class="filter-pills" id="filter-pills">
+      <button class="filter-pill active" data-filter="todos">Todos os Modos</button>
+      <button class="filter-pill" data-filter="facil">Fácil</button>
+      <button class="filter-pill" data-filter="medio">Médio</button>
+      <button class="filter-pill" data-filter="dificil">Difícil</button>
+      <button class="filter-pill" data-filter="radical">Radical</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-card-value" id="stat-completed">0</span>
+        <span class="stat-card-label">Jogos completados</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card-value" id="stat-wins-clean">0</span>
+        <span class="stat-card-label">Vitórias sem erros</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card-value" id="stat-best-streak">0</span>
+        <span class="stat-card-label">Melhor sequência</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card-value" id="stat-best-time">—</span>
+        <span class="stat-card-label">Melhor tempo</span>
+      </div>
+      <div class="stat-card stat-card-wide">
+        <span class="stat-card-value" id="stat-challenge-record">0V / 0D</span>
+        <span class="stat-card-label">Desafios vencidos / perdidos</span>
+      </div>
+    </div>
+
+    <div class="personal-links">
+      <button class="link-btn" id="btn-open-favorites">⭐ Puzzles favoritos</button>
+      <button class="link-btn" id="btn-open-settings">⚙️ Configurações</button>
+    </div>
+  </div>
 </section>
 
 <!-- ===================== TELA: SELEÇÃO DE DIFICULDADE ===================== -->
@@ -366,7 +438,48 @@
   </div>
 </div>
 
+<!-- ===================== MODAL: COMO JOGAR ===================== -->
+<div class="modal-overlay" id="modal-how-to-play">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Como Jogar</h3>
+      <button class="icon-btn" id="btn-close-how-to-play" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body how-to-play-body">
+      <p>
+        <strong>Objetivo:</strong> preencha o tabuleiro 9x9 para que cada
+        linha, coluna e quadrante 3x3 tenha todos os números de 1 a 9, sem
+        repetir nenhum.
+      </p>
+      <ol>
+        <li>Toque numa célula vazia para selecioná-la.</li>
+        <li>Toque num número do painel abaixo do tabuleiro para preenchê-la.</li>
+        <li>Números repetidos na mesma linha, coluna ou quadrante aparecem em vermelho.</li>
+        <li>Use o <strong>Lápis</strong> para anotar candidatos numa célula sem preenchê-la de vez, ou o <strong>Lápis rápido</strong> para anotar tudo de uma vez.</li>
+        <li>Use a <strong>Dica inteligente</strong> quando travar — ela revela a resposta certa de uma célula (usos limitados).</li>
+        <li>Complete o tabuleiro sem estourar o limite de erros para vencer!</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
+
+<!-- ===================== NAVEGAÇÃO INFERIOR ===================== -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-tab" data-tab="home">
+    <span class="nav-tab-icon">🏠</span>
+    <span class="nav-tab-label">Início</span>
+  </button>
+  <button class="nav-tab" data-tab="battle">
+    <span class="nav-tab-icon">⚔️</span>
+    <span class="nav-tab-label">Batalha</span>
+  </button>
+  <button class="nav-tab" data-tab="personal">
+    <span class="nav-tab-icon">👤</span>
+    <span class="nav-tab-label">Pessoal</span>
+  </button>
+</nav>
 
 <script src="js/sudoku.js"></script>
 <script src="js/game.js"></script>
