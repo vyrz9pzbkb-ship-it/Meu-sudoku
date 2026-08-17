@@ -739,7 +739,15 @@
           const related = r === selected.row || c === selected.col || sameBox;
 
           if (related) cell.classList.add("related");
-          if (isSelectedCell) cell.classList.add("selected");
+
+          // O destaque sólido só faz sentido enquanto a célula selecionada
+          // "concorda" com o número em foco (está vazia, ou já contém esse
+          // número). Se o jogador trocar de número no painel e a célula
+          // selecionada tiver outro valor, esse resquício não fica mais
+          // marcado em azul sólido — some, sem deixar rastro.
+          const staleSelection =
+            isSelectedCell && highlightValue !== 0 && value !== 0 && value !== highlightValue;
+          if (isSelectedCell && !staleSelection) cell.classList.add("selected");
         }
 
         if (settings.highlightSame && highlightValue !== 0) {

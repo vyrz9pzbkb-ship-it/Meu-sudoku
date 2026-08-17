@@ -20,6 +20,11 @@
   --color-success: #16a34a;
   --color-warn: #ea580c;
 
+  /* Linhas do tabuleiro: mais escuras/grossas que as bordas genéricas da
+     interface, para o grid 9x9 ficar bem legível mesmo em telas pequenas. */
+  --color-grid-line: #a2a8b8;
+  --color-grid-strong: #14151b;
+
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;
@@ -53,6 +58,9 @@
     --color-success: #4ade80;
     --color-warn: #fb923c;
 
+    --color-grid-line: #4b5163;
+    --color-grid-strong: #f5f6fa;
+
     color-scheme: dark;
   }
 }
@@ -73,6 +81,8 @@
   --color-error-soft: #fbe3e6;
   --color-success: #16a34a;
   --color-warn: #ea580c;
+  --color-grid-line: #a2a8b8;
+  --color-grid-strong: #14151b;
   color-scheme: light;
 }
 
@@ -91,6 +101,8 @@
   --color-error-soft: #402028;
   --color-success: #4ade80;
   --color-warn: #fb923c;
+  --color-grid-line: #4b5163;
+  --color-grid-strong: #f5f6fa;
   color-scheme: dark;
 }
 
@@ -842,8 +854,8 @@ h1, h2, h3, p {
   width: 100%;
   max-width: 500px;
   aspect-ratio: 1 / 1;
-  background: var(--color-border);
-  border: 2px solid var(--color-text);
+  background: var(--color-grid-line);
+  border: 3px solid var(--color-grid-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -869,7 +881,7 @@ h1, h2, h3, p {
   font-weight: 500;
   color: var(--color-accent);
   position: relative;
-  border: 0.5px solid var(--color-border);
+  border: 1px solid var(--color-grid-line);
   transition: background 0.15s ease;
   user-select: none;
 }
@@ -879,13 +891,13 @@ h1, h2, h3, p {
   font-weight: 700;
 }
 
-/* bordas grossas dos blocos 3x3 */
-.cell[data-col="0"] { border-left: 2px solid var(--color-text); }
-.cell[data-col="8"] { border-right: 2px solid var(--color-text); }
-.cell[data-row="0"] { border-top: 2px solid var(--color-text); }
-.cell[data-row="8"] { border-bottom: 2px solid var(--color-text); }
-.cell[data-col="2"], .cell[data-col="5"] { border-right: 2px solid var(--color-text); }
-.cell[data-row="2"], .cell[data-row="5"] { border-bottom: 2px solid var(--color-text); }
+/* bordas grossas dos blocos 3x3 — bem mais fortes que as linhas finas entre células */
+.cell[data-col="0"] { border-left: 3px solid var(--color-grid-strong); }
+.cell[data-col="8"] { border-right: 3px solid var(--color-grid-strong); }
+.cell[data-row="0"] { border-top: 3px solid var(--color-grid-strong); }
+.cell[data-row="8"] { border-bottom: 3px solid var(--color-grid-strong); }
+.cell[data-col="2"], .cell[data-col="5"] { border-right: 3px solid var(--color-grid-strong); }
+.cell[data-row="2"], .cell[data-row="5"] { border-bottom: 3px solid var(--color-grid-strong); }
 
 .cell.related {
   background: var(--color-surface-alt);
