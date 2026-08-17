@@ -667,7 +667,14 @@
       isCellEditable(row, col) &&
       state.current[row][col] === 0
     ) {
-      placeNumberNormal(row, col, state.quickFillNumber);
+      // Com o Lápis ligado, o número travado vira anotação em vez de valor
+      // definitivo — assim dá pra marcar candidatos rapidamente célula a
+      // célula sem perder o modo de anotação.
+      if (state.pencilMode) {
+        toggleNote(row, col, state.quickFillNumber);
+      } else {
+        placeNumberNormal(row, col, state.quickFillNumber);
+      }
     }
   }
 
@@ -688,12 +695,18 @@
   function updateAllCells() {
     const selected = state.selected;
     const selectedValue = selected ? state.current[selected.row][selected.col] : 0;
+    // No modo "Número Fixo", o número travado no painel manda no destaque de
+    // "mesmo número" — funciona mesmo sem nenhuma célula selecionada, igual
+    // a apps de Sudoku que destacam todas as ocorrências ao tocar o número.
+    const highlightValue =
+      state.quickFillMode && state.quickFillNumber ? state.quickFillNumber : selectedValue;
 
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
         const cell = state.cellEls[r][c];
         const value = state.current[r][c];
         const isGiven = state.given[r][c];
+        const isSelectedCell = !!selected && r === selected.row && c === selected.col;
 
         cell.classList.remove("selected", "related", "same-number", "error");
         cell.classList.toggle("given", isGiven);
@@ -715,15 +728,16 @@
           const related = r === selected.row || c === selected.col || sameBox;
 
           if (related) cell.classList.add("related");
-          if (
-            settings.highlightSame &&
-            selectedValue !== 0 &&
-            value === selectedValue &&
-            !(r === selected.row && c === selected.col)
-          ) {
-            cell.classList.add("same-number");
-          }
-          if (r === selected.row && c === selected.col) cell.classList.add("selected");
+          if (isSelectedCell) cell.classList.add("selected");
+        }
+
+        if (
+          settings.highlightSame &&
+          highlightValue !== 0 &&
+          value === highlightValue &&
+          !isSelectedCell
+        ) {
+          cell.classList.add("same-number");
         }
       }
     }
@@ -906,15 +920,16 @@
     if (!state.quickFillMode) state.quickFillNumber = null;
     $("#btn-quick-fill").classList.toggle("active", state.quickFillMode);
     $("#btn-quick-fill").setAttribute("aria-pressed", String(state.quickFillMode));
-    updateNumberPadCounts();
+    updateAllCells();
   }
 
   // Tratamento de um toque no painel de números: no modo "Número Fixo" só
-  // trava/destrava o número ativo; fora dele, preenche/anota normalmente.
+  // trava/destrava o número ativo (e já destaca todas as ocorrências dele
+  // no tabuleiro); fora dele, preenche/anota normalmente na célula selecionada.
   function onNumberPadTap(num) {
     if (state.quickFillMode) {
       state.quickFillNumber = num;
-      updateNumberPadCounts();
+      updateAllCells();
       return;
     }
     placeNumber(num);
